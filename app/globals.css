@@ -1,11 +1,38 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
 }
 
-@theme inline {
+@theme {
+  /* RioJunior Brand Colors */
+  --color-rj-blue-50: #e6f3fa;
+  --color-rj-blue-100: #cce6f5;
+  --color-rj-blue-200: #99cdf0;
+  --color-rj-blue-300: #66b4eb;
+  --color-rj-blue-400: #339be6;
+  --color-rj-blue: #026FAA;
+  --color-rj-blue-500: #026FAA;
+  --color-rj-blue-600: #025a8a;
+  --color-rj-blue-700: #01456b;
+  --color-rj-blue-800: #01304b;
+  --color-rj-blue-900: #001a2a;
+
+  --color-rj-green-50: #f7faeb;
+  --color-rj-green-100: #eff6d6;
+  --color-rj-green-200: #e0edae;
+  --color-rj-green-300: #d0e485;
+  --color-rj-green-400: #c1db5d;
+  --color-rj-green: #B1D149;
+  --color-rj-green-500: #B1D149;
+  --color-rj-green-600: #8ea73a;
+  --color-rj-green-700: #6a7d2c;
+  --color-rj-green-800: #46531d;
+  --color-rj-green-900: #232a0e;
+
+  /* Theme Defaults */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
