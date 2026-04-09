@@ -33,7 +33,7 @@ export default async function OnboardingPage() {
         <LogoutButton />
       </div>
       <div className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-xl border border-slate-100">
-        <h1 className="text-2xl font-extrabold text-slate-900 mb-2">Bem-vindo(a) à Expansão!</h1>
+        <h1 className="text-2xl font-extrabold text-slate-900 mb-2">Bem-vindo(a) ao Portal de Federação!</h1>
         <p className="text-slate-500 mb-8">
           Identificamos que você acabou de criar sua conta. Para darmos início, informe de qual Empresa Júnior você faz parte.
         </p>

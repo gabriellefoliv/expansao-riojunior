@@ -8,6 +8,12 @@ import { getBrowserSupabaseClient } from '@/lib/supabase'
 import { toast } from 'react-hot-toast'
 import { XMarkIcon, CheckCircleIcon, CalendarIcon } from '@heroicons/react/24/outline'
 
+const markdownComponents = {
+  a: ({ node, ...props }: any) => (
+    <a {...props} target="_blank" rel="noopener noreferrer" />
+  ),
+}
+
 interface IndicatorModalProps {
   card: EjCard | null
   isOpen: boolean
@@ -40,7 +46,7 @@ export default function IndicatorModal({ card, isOpen, onClose, onStatusUpdate, 
     setIsUpdating(true)
     try {
       const newStatus = 'Análise do Guardião'
-      
+
       const { error } = await supabase
         .from('ej_cards')
         .update({ status: newStatus })
@@ -64,7 +70,7 @@ export default function IndicatorModal({ card, isOpen, onClose, onStatusUpdate, 
     setIsUpdatingPrazo(true)
     try {
       const dbDate = localPrazo ? `${localPrazo}T00:00:00.000Z` : null // Garante timezone UTC ou envia Null
-      
+
       const { error } = await supabase
         .from('ej_cards')
         .update({ prazo_interno: dbDate })
@@ -129,7 +135,7 @@ export default function IndicatorModal({ card, isOpen, onClose, onStatusUpdate, 
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl px-6 py-8">
-                
+
                 {/* Cabeçalho */}
                 <div className="flex items-start justify-between border-b border-slate-100 pb-5 mb-6">
                   <div>
@@ -161,13 +167,13 @@ export default function IndicatorModal({ card, isOpen, onClose, onStatusUpdate, 
                       <p className="text-xs text-orange-600/80">Defina uma meta para a sua equipe concluir este indicador.</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <input 
+                      <input
                         type="date"
                         value={localPrazo}
                         onChange={(e) => setLocalPrazo(e.target.value)}
                         className="text-sm border-orange-200 rounded-lg text-slate-700 bg-white shadow-sm focus:ring-orange-500 focus:border-orange-500 px-3 py-2"
                       />
-                      <button 
+                      <button
                         onClick={handleSavePrazo}
                         disabled={isUpdatingPrazo || localPrazo === (card.prazo_interno ? card.prazo_interno.split('T')[0] : '')}
                         className="bg-rj-blue-600 hover:bg-rj-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm min-w-[70px]"
@@ -180,17 +186,17 @@ export default function IndicatorModal({ card, isOpen, onClose, onStatusUpdate, 
                   {/* Seção 1: O que é */}
                   <section className="bg-slate-50 rounded-xl p-5 border border-slate-100">
                     <h4 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                       📖 O que é
+                      📖 O que é
                     </h4>
                     <div className="prose prose-sm prose-slate max-w-none prose-p:leading-relaxed prose-a:text-indigo-600">
-                      <ReactMarkdown>{indicator.descricao || '*Nenhuma descrição fornecida.*'}</ReactMarkdown>
+                      <ReactMarkdown components={markdownComponents}>{indicator.descricao || '*Nenhuma descrição fornecida.*'}</ReactMarkdown>
                     </div>
                   </section>
 
                   {/* Seção 2: Critérios de Aceite Interativa */}
                   <section className="bg-emerald-50/50 rounded-xl p-5 border border-emerald-100">
                     <h4 className="text-lg font-bold text-emerald-800 mb-4 flex items-center gap-2">
-                       ✅ Critérios de Aceite
+                      ✅ Critérios de Aceite
                     </h4>
                     <div className="space-y-3">
                       {(indicator.criterios_aceite || '').split('\n').map((line, i) => {
@@ -200,22 +206,22 @@ export default function IndicatorModal({ card, isOpen, onClose, onStatusUpdate, 
                           const isChecked = localChecklist[textToRender] || false
                           return (
                             <label key={i} className={`flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer shadow-sm ${isChecked ? 'bg-rj-green-50/80 border-rj-green-200' : 'bg-white border-slate-200 hover:border-rj-green-300'}`}>
-                               <input 
-                                 type="checkbox" 
-                                 checked={isChecked} 
-                                 onChange={() => toggleCheck(textToRender)} 
-                                 className="mt-1 w-4 h-4 text-rj-green-600 border-slate-300 rounded focus:ring-rj-green-500 cursor-pointer" 
-                               />
-                               <div className={`prose prose-sm max-w-none leading-snug flex-1 ${isChecked ? 'text-rj-green-800 line-through opacity-70' : 'text-slate-700'}`}>
-                                 <ReactMarkdown>{textToRender}</ReactMarkdown>
-                               </div>
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={() => toggleCheck(textToRender)}
+                                className="mt-1 w-4 h-4 text-rj-green-600 border-slate-300 rounded focus:ring-rj-green-500 cursor-pointer"
+                              />
+                              <div className={`prose prose-sm max-w-none leading-snug flex-1 ${isChecked ? 'text-rj-green-800 line-through opacity-70' : 'text-slate-700'}`}>
+                                <ReactMarkdown components={markdownComponents}>{textToRender}</ReactMarkdown>
+                              </div>
                             </label>
                           )
                         }
                         // Fallback para linhas que não são checkbox
                         return line.trim() ? (
                           <div key={i} className="prose prose-sm prose-emerald pl-2 text-slate-600">
-                            <ReactMarkdown>{line}</ReactMarkdown>
+                            <ReactMarkdown components={markdownComponents}>{line}</ReactMarkdown>
                           </div>
                         ) : null
                       })}
@@ -228,10 +234,10 @@ export default function IndicatorModal({ card, isOpen, onClose, onStatusUpdate, 
                   {/* Seção 3: Kit de Sobrevivência */}
                   <section className="bg-indigo-50/30 rounded-xl p-5 border border-indigo-100">
                     <h4 className="text-lg font-bold text-indigo-900 mb-3 flex items-center gap-2">
-                       🧰 Kit de Sobrevivência
+                      🧰 Links de Apoio
                     </h4>
-                    <div className="prose prose-sm prose-indigo max-w-none prose-a:inline-flex prose-a:items-center prose-a:gap-2 prose-a:bg-white prose-a:px-4 prose-a:py-2 prose-a:rounded-lg prose-a:border prose-a:border-indigo-200 prose-a:text-indigo-700 prose-a:font-semibold prose-a:shadow-sm prose-a:no-underline hover:prose-a:bg-indigo-50 hover:prose-a:border-indigo-300">
-                      <ReactMarkdown>{indicator.link_apoio || '*Sem materiais de apoio.*'}</ReactMarkdown>
+                    <div className="prose prose-sm prose-indigo max-w-none prose-a:inline-flex prose-a:items-center prose-a:gap-2 prose-a:bg-white prose-a:px-4 prose-a:py-2 prose-a:rounded-lg prose-a:border prose-a:border-indigo-200 prose-a:text-indigo-700 prose-a:font-semibold prose-a:shadow-sm prose-a:no-underline [&_a:hover]:bg-indigo-50 [&_a:hover]:border-indigo-300">
+                      <ReactMarkdown components={markdownComponents}>{indicator.link_apoio || '*Sem materiais de apoio.*'}</ReactMarkdown>
                     </div>
                   </section>
                 </div>
