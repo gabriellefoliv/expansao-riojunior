@@ -25,3 +25,10 @@ export interface EjCard {
   checklist_status?: Record<string, boolean>;
   indicators: Indicator;
 }
+
+export interface Ej {
+  id: string;
+  nome: string;
+  evento_presenca?: boolean;
+  faturamento_atual?: number;
+}

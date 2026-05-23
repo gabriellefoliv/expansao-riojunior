@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import KanbanBoard from '@/components/KanbanBoard'
+import HeatmapCorrida from '@/components/HeatmapCorrida'
 import EjSelector from './EjSelector'
 import { EjCard } from '@/types/kanban'
 import LogoutButton from '@/components/LogoutButton'
@@ -44,7 +45,7 @@ export default async function GerenciamentoPage(
 
   const { data: ejsList } = await supabase
     .from('ejs')
-    .select('id, nome')
+    .select('id, nome, evento_presenca, faturamento_atual')
     .order('nome')
 
   const allEjs = ejsList || []
@@ -59,17 +60,36 @@ export default async function GerenciamentoPage(
   }
 
   const activeEjId = searchParams.ej_id || allEjs[0].id
-  const activeEjName = allEjs.find(ej => ej.id === activeEjId)?.nome || 'EJ Desconhecida'
+  const isAll = activeEjId === 'all'
+  const activeEjName = isAll ? 'Visão da Rede (Corrida de Federação)' : allEjs.find(ej => ej.id === activeEjId)?.nome || 'EJ Desconhecida'
 
-  const { data: rawCards, error } = await supabase
-    .from('ej_cards')
-    .select(`
-      id, ej_id, indicator_id, status, prazo_interno, checklist_status,
-      indicators (
-         id, titulo, descricao, criterios_aceite, link_apoio, pilar, eixo, tipo
-      )
-    `)
-    .eq('ej_id', activeEjId)
+  let rawCards: any[] | null = null
+  let error: any = null
+
+  if (isAll) {
+    const res = await supabase
+      .from('ej_cards')
+      .select(`
+        id, ej_id, indicator_id, status, prazo_interno, checklist_status,
+        indicators (
+           id, titulo, descricao, criterios_aceite, link_apoio, pilar, eixo, tipo
+        )
+      `)
+    rawCards = res.data
+    error = res.error
+  } else {
+    const res = await supabase
+      .from('ej_cards')
+      .select(`
+        id, ej_id, indicator_id, status, prazo_interno, checklist_status,
+        indicators (
+           id, titulo, descricao, criterios_aceite, link_apoio, pilar, eixo, tipo
+        )
+      `)
+      .eq('ej_id', activeEjId)
+    rawCards = res.data
+    error = res.error
+  }
 
   const cards = (rawCards || []) as unknown as EjCard[]
 
@@ -97,12 +117,16 @@ export default async function GerenciamentoPage(
               Mapeamento: <span className="text-rj-blue-600">{activeEjName}</span>
             </h2>
             <p className="text-sm text-slate-500 mt-1">
-              Acompanhe e movimente visualmente o status dos indicadores desta EJ.
+              {isAll ? 'Acompanhe o avanço de todas as EJs nos critérios de federação.' : 'Acompanhe e movimente visualmente o status dos indicadores desta EJ.'}
             </p>
           </div>
         </div>
 
-        <KanbanBoard key={activeEjId} initialCards={cards} />
+        {isAll ? (
+          <HeatmapCorrida initialEjs={allEjs} cards={cards} />
+        ) : (
+          <KanbanBoard key={activeEjId} initialCards={cards} />
+        )}
       </main>
     </div>
   )

@@ -25,7 +25,8 @@ export default function EjSelector({ ejs, activeEjId }: { ejs: Ej[], activeEjId:
         }}
         className="block w-full min-w-[280px] rounded-lg border-0 py-2.5 pl-4 pr-10 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-indigo-600 sm:text-sm sm:leading-6 shadow-sm bg-white cursor-pointer"
       >
-        <option value="" disabled>Selecione uma Empresa Júnior</option>
+        <option value="all">📊 Visão da Rede (Corrida de Federação)</option>
+        <option value="" disabled>--- Empresas Juniores ---</option>
         {ejs.map((ej) => (
           <option key={ej.id} value={ej.id}>
             {ej.nome}

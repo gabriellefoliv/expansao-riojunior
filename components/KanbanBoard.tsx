@@ -25,7 +25,6 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
     setIsMounted(true)
   }, [])
 
-  // Função para normalizar nomes de eixos com possíveis erros de digitação / plural
   const normalizeEixo = (eixo: string | undefined | null) => {
     if (!eixo) return ''
     const e = eixo.trim()
@@ -35,7 +34,6 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
     return e
   }
 
-  // Garantir os eixos padrão de Desenvolvimento, normalizando maiúsculas/minúsculas para evitar abas duplicadas
   const devEixosMap = new Map<string, string>()
   const eixosPadrao = ['Time e Cultura', 'Gestão e Operações', 'Soluções e Modelo de Negócio', 'Vendas e Mercado']
   eixosPadrao.forEach(e => devEixosMap.set(e.toLowerCase(), e))
@@ -55,9 +53,8 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
   const allTabs = ['Panorama Geral', 'Regulamentação', ...devEixos]
   const [activeTab, setActiveTab] = useState(allTabs[0])
 
-  // Filtrar os cards baseado na aba ativa com case-insensitivity e normalização
   const filteredCards = cards.filter(c => {
-    if (!c.indicators) return false // Previne crash se o join no banco falhar
+    if (!c.indicators) return false 
 
     if (activeTab === 'Panorama Geral') {
       return true
@@ -70,10 +67,16 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
     }
   })
 
-  // Progresso do Eixo
+  const essenciaisInTab = filteredCards.filter(c => c.indicators?.tipo === 'Essencial')
+  const totalEssenciaisInTab = essenciaisInTab.length
+  const approvedEssenciaisInTab = essenciaisInTab.filter(c => c.status === 'Aprovado').length
+  
   const totalCardsInTab = filteredCards.length
   const approvedCardsInTab = filteredCards.filter(c => c.status === 'Aprovado').length
-  const progressPercentage = totalCardsInTab === 0 ? 0 : Math.round((approvedCardsInTab / totalCardsInTab) * 100)
+  
+  const progressPercentage = totalEssenciaisInTab > 0
+    ? Math.round((approvedEssenciaisInTab / totalEssenciaisInTab) * 100)
+    : (totalCardsInTab === 0 ? 0 : Math.round((approvedCardsInTab / totalCardsInTab) * 100))
 
   const getCardsByStatus = (status: KanbanStatus) => {
     return filteredCards.filter(c => c.status === status)
@@ -87,12 +90,10 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
 
     const newStatus = destination.droppableId as KanbanStatus
 
-    // Atualização Otimista
     setCards(prev => prev.map(c =>
       c.id === draggableId ? { ...c, status: newStatus } : c
     ))
 
-    // Atualização no banco
     try {
       const supabase = createBrowserClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -106,7 +107,7 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
 
       if (error) {
         console.error('Falha ao atualizar status:', error)
-        setCards(initialCards) // reverte em caso de erro
+        setCards(initialCards) 
       }
     } catch (err) {
       console.error(err)
@@ -143,7 +144,6 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
 
   return (
     <div className="flex flex-col space-y-6">
-      {/* Abas de Filtros e Barra de Progresso */}
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col space-y-5">
         <div className="flex space-x-2 overflow-x-auto pb-2 scrollbar-hide -mx-1 px-1">
           {allTabs.map(tab => (
@@ -181,7 +181,6 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
         </div>
       </div>
 
-      {/* Kanban Dashboard ou Panorama Geral */}
       {activeTab === 'Panorama Geral' ? (
         <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-inner w-full mb-8">
           <h2 className="text-xl font-extrabold text-slate-800 mb-6 flex items-center gap-2">
@@ -200,7 +199,12 @@ export default function KanbanBoard({ initialCards }: { initialCards: EjCard[] }
               });
               
               const aprovados = cardsForEixo.filter(c => c.status === 'Aprovado').length;
-              const isComplete = aprovados === cardsForEixo.length && cardsForEixo.length > 0;
+              const essenciaisForEixo = cardsForEixo.filter(c => c.indicators?.tipo === 'Essencial');
+              const essenciaisAprovados = essenciaisForEixo.filter(c => c.status === 'Aprovado').length;
+              
+              const isComplete = essenciaisForEixo.length > 0
+                ? essenciaisAprovados === essenciaisForEixo.length
+                : (aprovados === cardsForEixo.length && cardsForEixo.length > 0);
               
               return (
                 <div key={eixo} className={clsx(
