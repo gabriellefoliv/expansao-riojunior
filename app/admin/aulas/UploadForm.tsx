@@ -54,7 +54,8 @@ export default function UploadForm() {
       if (hasVideo) {
         setProgressMsg('Preparando upload do vídeo...')
         const videoUrlsRes = await getUploadUrlsAction(videoFile!.name, videoFile!.type, 'lessons/videos')
-        if (videoUrlsRes.error || !videoUrlsRes.presignedUrl) throw new Error(videoUrlsRes.error || 'Erro ao gerar URL do vídeo')
+        if ('error' in videoUrlsRes && videoUrlsRes.error) throw new Error(videoUrlsRes.error)
+        if (!('presignedUrl' in videoUrlsRes) || !videoUrlsRes.presignedUrl) throw new Error('Erro ao gerar URL do vídeo')
         
         setProgressMsg('Enviando vídeo (isso pode demorar)...')
         await uploadDirectlyToS3(videoFile!, videoUrlsRes.presignedUrl)
@@ -68,7 +69,8 @@ export default function UploadForm() {
       if (materialFile && materialFile.size > 0 && materialTitle) {
         setProgressMsg('Preparando upload do material...')
         const matUrlsRes = await getUploadUrlsAction(materialFile.name, materialFile.type, 'lessons/materials')
-        if (matUrlsRes.error || !matUrlsRes.presignedUrl) throw new Error(matUrlsRes.error || 'Erro ao gerar URL do material')
+        if ('error' in matUrlsRes && matUrlsRes.error) throw new Error(matUrlsRes.error)
+        if (!('presignedUrl' in matUrlsRes) || !matUrlsRes.presignedUrl) throw new Error('Erro ao gerar URL do material')
         
         setProgressMsg('Enviando material de apoio...')
         await uploadDirectlyToS3(materialFile, matUrlsRes.presignedUrl)
