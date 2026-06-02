@@ -36,7 +36,7 @@ export async function proxy(request: NextRequest) {
 
   // 1. Redirecionamento de não logados 
   // (Usuários não logados vão para /)
-  if (!user && pathname !== '/' && !pathname.startsWith('/cadastro')) {
+  if (!user && pathname !== '/' && !pathname.startsWith('/cadastro') && !pathname.startsWith('/conteudo')) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return NextResponse.redirect(url)
